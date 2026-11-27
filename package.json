@@ -1,0 +1,61 @@
+{
+  "name": "payment-verifier",
+  "version": "0.1.0",
+  "private": true,
+  "description": "In-house Telebirr / CBE payment verification service",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env.local src/server.ts",
+    "start": "node --env-file-if-exists=.env.local dist/server.js",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "receipt": "tsx --env-file-if-exists=.env.local scripts/receipt.ts",
+    "app:create": "tsx --env-file-if-exists=.env.local scripts/create-app.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
+    "diagnose:telebirr": "tsx scripts/diagnose-telebirr.ts",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "cheerio": "^1.2.0",
+    "hono": "^4.13.23",
+    "postgres": "^4.1.1",
+    "undici": "^8.13.1",
+    "unpdf": "^2.2.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
+    "@electric-sql/pglite-socket": "^0.3.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server-entry.d.ts",
+      "default": "./dist/server-entry.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "postgres": "^4.1.1"
+  }
+}

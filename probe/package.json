@@ -1,0 +1,5 @@
+{
+  "name": "verifier-probe",
+  "private": true,
+  "type": "module"
+}
