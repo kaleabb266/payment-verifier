@@ -105,6 +105,45 @@ describe("PostgresStore on real Postgres", () => {
     expect(results.filter((x) => x.status === "verified")).toHaveLength(1);
   });
 
+  it("works on a client configured the way drizzle-orm configures it", async () => {
+    // drizzle-orm/postgres-js makes these types pass through untouched (seen in a real app,
+    // where it broke json and timestamp parameters). PGlite takes one connection, so apply
+    // the same settings to the test client for this test and restore them afterwards.
+    const pass = (v: unknown) => v;
+    const opts = sql.options as unknown as {
+      parsers: Record<string, unknown>;
+      serializers: Record<string, unknown>;
+    };
+    const saved = { parsers: { ...opts.parsers }, serializers: { ...opts.serializers } };
+    for (const type of ["1184", "1082", "1083", "1114", "1182", "1185", "1115", "1231"]) {
+      opts.parsers[type] = pass;
+      opts.serializers[type] = pass;
+    }
+    opts.serializers["114"] = pass;
+    opts.serializers["3802"] = pass;
+    try {
+      const s2 = new PostgresStore({ sql, schema: "my_shop", tablePrefix: "pv_" });
+      const r = { ...receipt, transactionId: "FT26316DRZL1" };
+      const f: Fetchers = { ...fetchers, cbe: async () => ({ kind: "found", receipt: r }) };
+      const ok = await verifyPayment("drizzle-app", req("D-1"), { store: s2, fetchers: f });
+      expect(ok.status).toBe("verified");
+      const reuse = await verifyPayment("drizzle-app", req("D-2"), { store: s2, fetchers: f });
+      expect(reuse.reasons.map((x) => x.code)).toEqual(["already_used"]);
+      const claim = await s2.findClaim("drizzle-app", "cbe", "FT26316DRZL1");
+      expect(claim?.claimedAt).toBeInstanceOf(Date);
+      expect(Number.isNaN(claim!.claimedAt.getTime())).toBe(false);
+      const [row] = await sql`
+        select paid_at::text as paid_at, jsonb_typeof(reasons) as kind, reasons->0->>'code' as code
+        from my_shop.pv_checks where order_ref = 'D-2'`;
+      expect(new Date(row!.paid_at).toISOString()).toBe("2026-11-11T17:02:00.000Z");
+      expect(row!.kind).toBe("array"); // stored as JSON, not a JSON-encoded string
+      expect(row!.code).toBe("already_used");
+    } finally {
+      Object.assign(opts.parsers, saved.parsers);
+      Object.assign(opts.serializers, saved.serializers);
+    }
+  });
+
   it("stores app keys for the HTTP service", async () => {
     const app = await store.createApp("My Shop", hashApiKey("pv_abc"));
     expect(await store.findAppByKeyHash(hashApiKey("pv_abc"))).toEqual(app);

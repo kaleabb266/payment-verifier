@@ -57,11 +57,16 @@ export class PostgresStore implements Store {
     return rows[0]!;
   }
 
+  // Values are passed as text with explicit casts, and timestamps are read back as text. A host
+  // app's client may have its own type handling: drizzle-orm, for one, makes json and timestamp
+  // values pass through untouched, which breaks postgres.js's own conversions.
+
   async findClaim(appId: string, provider: Provider, transactionId: string) {
-    const rows = await this.sql<{ orderRef: string | null; claimedAt: Date }[]>`
-      select order_ref as "orderRef", claimed_at as "claimedAt" from ${this.t("used_transactions")}
+    const rows = await this.sql<{ orderRef: string | null; claimedAt: string }[]>`
+      select order_ref as "orderRef", claimed_at::text as "claimedAt" from ${this.t("used_transactions")}
       where app_id = ${appId} and provider = ${provider} and transaction_id = ${transactionId}`;
-    return rows[0] ?? null;
+    const row = rows[0];
+    return row ? { orderRef: row.orderRef, claimedAt: new Date(row.claimedAt) } : null;
   }
 
   async claimTransaction(
@@ -90,8 +95,9 @@ export class PostgresStore implements Store {
          transaction_id, amount, payer_name, receiver_name, paid_at)
       values
         (${r.appId}, ${r.provider}, ${r.reference}, ${r.orderRef}, ${r.status},
-         ${this.sql.json(r.reasons as unknown as postgres.JSONValue)},
-         ${r.transactionId}, ${r.amount}, ${r.payerName}, ${r.receiverName}, ${r.paidAt})
+         ${JSON.stringify(r.reasons)}::text::jsonb,
+         ${r.transactionId}, ${r.amount}, ${r.payerName}, ${r.receiverName},
+         ${r.paidAt ? r.paidAt.toISOString() : null}::text::timestamptz)
       returning id::text as id`;
     return rows[0]!.id;
   }
