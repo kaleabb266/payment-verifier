@@ -1,6 +1,6 @@
 {
   "name": "payment-verifier",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "In-house Telebirr / CBE payment verification service",
   "type": "module",
@@ -32,6 +32,7 @@
     "@electric-sql/pglite": "^0.6.0",
     "@electric-sql/pglite-socket": "^0.3.0",
     "@types/node": "^26.6.11",
+    "mongodb": "^7.9.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
@@ -46,6 +47,14 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./mongodb": {
+      "types": "./dist/mongodb.d.ts",
+      "default": "./dist/mongodb.js"
+    },
+    "./postgres": {
+      "types": "./dist/postgres.d.ts",
+      "default": "./dist/postgres.js"
+    },
     "./server": {
       "types": "./dist/server-entry.d.ts",
       "default": "./dist/server-entry.js"
@@ -57,5 +66,10 @@
   ],
   "peerDependencies": {
     "postgres": "^4.1.1"
+  },
+  "peerDependenciesMeta": {
+    "postgres": {
+      "optional": true
+    }
   }
 }

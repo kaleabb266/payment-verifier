@@ -31,7 +31,27 @@ Create the tables from the app's own migrations. This is safe to re-run, and it 
 import { schemaSql } from "payment-verifier";
 schemaSql({ schema: "my_shop", tablePrefix: "pv_" }); // → SQL text for a migration file
 ```
-The app must run **in Ethiopia** (e.g. AletCloud), because Telebirr blocks other countries. `postgres` (v4) is a peer dependency, so it comes from the app.
+The app must run **in Ethiopia** (e.g. AletCloud), because Telebirr blocks other countries. `postgres` (v4) is an optional peer dependency, so it comes from the app.
+
+### With MongoDB
+Import from `payment-verifier/mongodb`, which doesn't load the Postgres driver, and pass your app's own `Db`. That's the official `mongodb` driver's `client.db(...)`, or `mongoose.connection.db` with Mongoose.
+
+```ts
+import { verifyPayment, MongoStore } from "payment-verifier/mongodb";
+
+const store = new MongoStore({ db: client.db("my_app"), collectionPrefix: "pv_" });
+await store.ensureIndexes(); // once, e.g. at startup; safe to re-run
+
+const result = await verifyPayment("my-app", { provider, reference, /* … as above */ }, { store });
+```
+It uses collections `pv_used_transactions`, `pv_checks` and, for the HTTP service only, `pv_apps`. Each used transaction is stored under a unique `_id`, which is what makes the "one payment, one order" rule safe, even when two orders try to claim the same payment at once.
+
+### Installing
+```bash
+npm i "github:kaleabb266/payment-verifier#v0.2.0"
+npm approve-scripts payment-verifier   # npm 11+: let it build on install
+```
+In Next.js, add `serverExternalPackages: ["payment-verifier"]` to `next.config`.
 
 ## Run the HTTP service locally
 ```bash

@@ -11,8 +11,14 @@ Test copies of receipt pages must be anonymised. Private notes go in `CLAUDE.loc
 ## Layout
 - `src/providers/`: the receipt readers. `telebirr.ts` reads HTML; `cbe.ts` reads the JSON API and PDFs.
 - `src/verify/`: the rules (`checks.ts`, `match.ts`) and the flow (`service.ts`).
-- `src/store/`: storage. In-memory, or Postgres. `schemaSql()` generates the tables SQL.
-- Entry points: `src/index.ts` for the library; `src/server-entry.ts` for the HTTP service (`payment-verifier/server`).
+- `src/store/`: storage.
+  - In-memory, Postgres (`schemaSql()` generates the tables SQL) or MongoDB (`MongoStore`, with `ensureIndexes()`).
+- Entry points:
+  - `src/index.ts`: everything; loads `postgres`.
+  - `src/mongodb.ts`: the core plus `MongoStore`; no `postgres`.
+  - `src/postgres.ts`: the core plus `PostgresStore`.
+  - `src/core.ts`: shared by the entries above; no database.
+  - `src/server-entry.ts`: the HTTP service.
 - `src/app.ts` is the Hono API.
 
 ## Use as a library
