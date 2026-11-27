@@ -48,7 +48,7 @@ It uses collections `pv_used_transactions`, `pv_checks` and, for the HTTP servic
 
 ### Installing
 ```bash
-npm i "github:kaleabb266/payment-verifier#v0.2.0"
+npm i "github:kaleabb266/payment-verifier#v0.2.1"
 npm approve-scripts payment-verifier   # npm 11+: let it build on install
 ```
 In Next.js, add `serverExternalPackages: ["payment-verifier"]` to `next.config`.

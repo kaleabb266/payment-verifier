@@ -1,6 +1,6 @@
 {
   "name": "payment-verifier",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "In-house Telebirr / CBE payment verification service",
   "type": "module",
@@ -23,7 +23,6 @@
     "@hono/node-server": "^2.1.11",
     "cheerio": "^1.2.0",
     "hono": "^4.13.23",
-    "postgres": "^4.1.1",
     "undici": "^8.13.1",
     "unpdf": "^2.2.3",
     "zod": "^4.6.7"
@@ -35,7 +34,8 @@
     "mongodb": "^7.9.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "postgres": "^4.1.1"
   },
   "allowScripts": {
     "esbuild@0.28.2": true
